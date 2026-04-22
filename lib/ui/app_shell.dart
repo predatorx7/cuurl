@@ -7,6 +7,7 @@ import '../services/settings_service.dart';
 import '../services/theme_service.dart';
 import '../state/app_state.dart';
 import 'theme/app_theme.dart';
+import 'widgets/about_dialog.dart';
 import 'widgets/global_history_dialog.dart';
 import 'widgets/history_sidebar.dart';
 import 'widgets/import_curl_dialog.dart';
@@ -71,6 +72,7 @@ class _AppShellState extends State<AppShell> {
       showPreferencesDialog(context, widget.settingsService);
   Future<void> _openGlobalHistory() =>
       showGlobalHistoryDialog(context, widget.appState);
+  Future<void> _openAbout() => showCuurlAboutDialog(context);
 
   @override
   Widget build(BuildContext context) {
@@ -98,6 +100,7 @@ class _AppShellState extends State<AppShell> {
                     onImportHar: _importHar,
                     onPreferences: _openPreferences,
                     onGlobalHistory: _openGlobalHistory,
+                    onAbout: _openAbout,
                     onQuit: _quitApp,
                   ),
                 Expanded(child: _mainBody(state, settings)),
@@ -292,6 +295,12 @@ class _AppShellState extends State<AppShell> {
           onSelected: _openPreferences,
         ),
       ]),
+      PlatformMenu(label: 'Help', menus: [
+        PlatformMenuItem(
+          label: 'About cuUrl…',
+          onSelected: _openAbout,
+        ),
+      ]),
     ];
   }
 }
@@ -336,6 +345,7 @@ class _MenuBar extends StatelessWidget {
   final Future<void> Function() onImportHar;
   final Future<void> Function() onPreferences;
   final Future<void> Function() onGlobalHistory;
+  final Future<void> Function() onAbout;
   final VoidCallback onQuit;
 
   const _MenuBar({
@@ -346,6 +356,7 @@ class _MenuBar extends StatelessWidget {
     required this.onImportHar,
     required this.onPreferences,
     required this.onGlobalHistory,
+    required this.onAbout,
     required this.onQuit,
   });
 
@@ -466,6 +477,15 @@ class _MenuBar extends StatelessWidget {
               PopupMenuItem(
                 onTap: () => Future.microtask(onGlobalHistory),
                 child: const _MenuRow(label: 'Request history…', shortcut: '⇧⌘H'),
+              ),
+            ],
+          ),
+          _MenuButton(
+            label: 'Help',
+            itemsBuilder: () => [
+              PopupMenuItem(
+                onTap: () => Future.microtask(onAbout),
+                child: const _MenuRow(label: 'About cuUrl…'),
               ),
             ],
           ),
